@@ -10,8 +10,8 @@
 - [Glossary](Glossary)
 
 **Connecting a program**
-- [Architecture and contracts](Architecture-and-Contracts)
 - [Integrating a program](Integrating-a-Program)
+- [Architecture and contracts](Architecture-and-Contracts)
 - [Communicating with the server](Communicating-with-the-Server)
 - [Outbox and sender internals](Outbox-and-Sender-Internals)
 - [File cache internals](File-Cache-Internals)

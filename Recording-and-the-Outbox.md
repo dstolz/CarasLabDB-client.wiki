@@ -8,42 +8,40 @@
    event (a recording, a behavior session, an analysis, a weighing) with the
    files it read and the files it wrote.
 2. The record is written as one small file into that program's **outbox** on
-   this computer. No server is contacted. This takes a moment and cannot fail
-   because of the network.
-3. A **timer** in MATLAB sends waiting records, one at a time, when the
-   server answers within 2 seconds. While a program is acquiring or running
-   something timing-critical, the timer waits.
+   this computer. No server is contacted, so this cannot fail because of the
+   network.
+3. A **timer** in MATLAB sends waiting records when the server answers within
+   2 seconds. While a program is acquiring or running something
+   timing-critical, the timer waits. The timer never opens a window.
 4. The server writes the record once. If the same record arrives again, it
    answers "existing" and writes nothing.
 
 What is **not** recorded: a test mode, a preview, a simulation, an autosave.
-One record per thing a person would call one event, not per click.
 
 ## The lamp
 
 Each program shows the lamp at the right end of its status bar. Clicking it
-opens the Database window.
+opens the [Database window](Setting-Up-a-Computer#the-database-window).
 
 | Lamp | Colour | Meaning |
 |---|---|---|
 | `Database: off` | grey | Not set up, or turned off, on this computer |
 | `Database: connected` | green | The connection is open |
-| `Database: offline` | orange | The server is out of reach. Programs keep working; records wait here |
-| `Database: attention` | red | Something on this computer must be fixed: no password stored, the login refused, the client or Database Toolbox missing. The tooltip says what |
+| `Database: offline` | orange | The server is out of reach, or not tried yet. Programs keep working; records wait here |
+| `Database: attention` | red | Something on this computer must be fixed: no password stored, the login refused, the client class or Database Toolbox missing. The tooltip says what |
 
 While the database is on, the lamp adds what waits: `· 3 to send`, or
-`· 2 need you` (shown red). The tooltip says why.
+`· 2 need you` (shown red: held, failed or unreadable). The tooltip says why.
 
-A grey button reading `Database: not available` means the program could not
-load the client at all; its tooltip gives the reason. A missing submodule is
-always: *The lab database client is missing: run git submodule update --init.*
+A grey button reading `Database: not available` is the program's own, shown
+when it could not load the client; its tooltip gives the reason. A missing
+submodule reads: *The lab database client is missing: run git submodule update
+--init.*
 
-When offline, the client tries again after a pause that grows with each
-failure: 5 s, 10 s, ... up to 5 minutes.
+While offline, the client tries again after a pause that grows with each
+failure: 5 s, 10 s, and so on, up to 5 minutes.
 
 ## The words used
-
-The lamp, the Database window and every program use the same words:
 
 | Word | Meaning |
 |---|---|
@@ -53,32 +51,44 @@ The lamp, the Database window and every program use the same words:
 | kept | Written to the outbox on this computer |
 | sent | Delivered to the database |
 | held | Waiting for a person |
-| needs you | Held or failed records |
+| needs you | Held, failed or unreadable |
 
 ## Outbox states
 
-Each program has its own outbox; every record is in one state.
+Each program has its own outbox. The Database window lists the records not yet
+sent (**State**, **Captured**, **What**, **Dataset**, **Note**, and the
+program's name when several run in this MATLAB). Its title counts them, and
+the sent ones.
 
 | State | Meaning |
 |---|---|
-| pending | Waiting to be sent (perhaps still waiting for a large file's checksum) |
-| claimed | Being sent by one MATLAB right now |
-| held | Waiting for a person; a note says why |
-| failed | The database refused it; the note gives its reason |
-| done | Sent; kept as a local log |
-| discarded | Put aside by a person, never to be sent; kept, with who and why |
+| `pending` | Waiting to be sent |
+| `hashing` | A large file's checksum is still being worked out |
+| `claimed` | Being sent by one MATLAB right now |
+| `held` | Waiting for a person; the note says why |
+| `failed` | The database refused it; the note gives its reason |
+| `unreadable` | A damaged file that is no record any more |
 
-A MATLAB only looks at, counts and sends the outboxes of the programs
-running in it. Two MATLABs running the same program share its outbox safely.
+Sent records stay on the computer as a log, and discarded ones stay marked
+discarded; neither is listed. A MATLAB only looks at, counts and sends the
+outboxes of the programs running in it. Two MATLABs running the same program
+share its outbox safely.
+
+A record that has to wait (for example, for input files that are not in the
+database yet) steps aside so it holds no other record up.
+
+## Sending now
+
+**Send now** (Ctrl+R) sends what can be sent, for up to 30 seconds, and says
+what came of it. Do not press it while a run is going.
 
 ## Large files
 
 Every file is stored with its SHA-256 checksum. Small files are hashed at
-once. Files above a size limit (256 MB by default, setting
-`HashInProcessMB`) are hashed by a separate process, so the program never
-waits for them; the record is sent once the checksum is known. If a file
-changes between being recorded and being hashed, the record is held for a
-person to look at.
+once. Files above a size limit (256 MB by default) are hashed by a separate
+process, so the program never waits for them; the record is sent once the
+checksum is known. If a file changes between being recorded and being hashed,
+the record is held.
 
 ## Next
 
